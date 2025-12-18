@@ -1,0 +1,96 @@
+Here is the link to the video:
+https://www.youtube.com/watch?v=fXyrDQ0wsWQ&t=1s
+Here is the link to the functioning code
+https://sql-debugger-gui--sreejithvayala2.replit.app/
+Here is the code:
+import java.sql.*;
+e.printStackTrace();
+}
+}
+
+
+// Launch GUI with text input and sliders
+static void launchGUI() {
+JFrame frame = new JFrame("Auto MPG Database GUI");
+frame.setSize(600, 400);
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+
+JTextField queryField = new JTextField("ALL");
+JButton runBtn = new JButton("Run Query");
+JTextArea resultArea = new JTextArea();
+resultArea.setEditable(false);
+
+
+JSlider mpgSlider = new JSlider(0, 60, 20);
+JSlider hpSlider = new JSlider(0, 250, 100);
+mpgSlider.setBorder(BorderFactory.createTitledBorder("Select MPG"));
+hpSlider.setBorder(BorderFactory.createTitledBorder("Select Horsepower"));
+
+
+JPanel top = new JPanel(new GridLayout(1, 2));
+top.add(queryField);
+top.add(runBtn);
+
+
+JPanel sliders = new JPanel(new GridLayout(2, 1));
+sliders.add(mpgSlider);
+sliders.add(hpSlider);
+
+
+frame.add(top, BorderLayout.NORTH);
+frame.add(new JScrollPane(resultArea), BorderLayout.CENTER);
+frame.add(sliders, BorderLayout.SOUTH);
+
+
+runBtn.addActionListener(e -> {
+String command = queryField.getText().trim();
+if (command.equalsIgnoreCase("ALL")) {
+displayQuery("SELECT * FROM AutoMPG", resultArea);
+} else {
+displayQuery(command, resultArea);
+}
+});
+
+
+ChangeListener sliderListener = e -> {
+int mpg = mpgSlider.getValue();
+int hp = hpSlider.getValue();
+String sql = "SELECT * FROM AutoMPG WHERE mpg >= " + mpg + " AND horsepower >= " + hp;
+displayQuery(sql, resultArea);
+};
+
+
+mpgSlider.addChangeListener(sliderListener);
+hpSlider.addChangeListener(sliderListener);
+
+
+frame.setVisible(true);
+}
+
+
+// Execute SQL query and display results in JTextArea
+static void displayQuery(String sql, JTextArea box) {
+try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
+Statement stmt = conn.createStatement();
+ResultSet rs = stmt.executeQuery(sql)) {
+
+
+StringBuilder sb = new StringBuilder();
+while (rs.next()) {
+sb.append(rs.getDouble("mpg")).append("\t")
+.append(rs.getInt("cylinders")).append("\t")
+.append(rs.getDouble("displacement")).append("\t")
+.append(rs.getDouble("horsepower")).append("\t")
+.append(rs.getDouble("weight")).append("\t")
+.append(rs.getDouble("acceleration")).append("\t")
+.append(rs.getInt("model_year")).append("\t")
+.append(rs.getInt("origin")).append("\t")
+.append(rs.getString("car_name")).append("\n");
+}
+box.setText(sb.toString());
+} catch (Exception e) {
+box.setText("Error executing query: " + e.getMessage());
+}
+}
+}
